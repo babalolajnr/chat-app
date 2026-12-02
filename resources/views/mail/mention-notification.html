@@ -1,0 +1,12 @@
+<x-mail::message>
+# Hello {{ recipient_name }},
+
+**{{ sender_name }}** mentioned you in **#{{ room_name }}**:
+
+<x-mail::panel>
+{{ body }}
+</x-mail::panel>
+
+Thanks,<br>
+{{ config.app.name }}
+</x-mail::message>

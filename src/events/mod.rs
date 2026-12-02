@@ -1,6 +1,3 @@
-use laravel::event::Event;
+mod chat;
 
-#[derive(Event)]
-pub struct ExampleEvent {
-    pub id: u64,
-}
+pub use chat::{MessageDeleted, MessageSent};
