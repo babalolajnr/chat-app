@@ -1,34 +1,74 @@
-<p align="center"><a href="https://laravel.com" target="_blank"><img src="https://raw.githubusercontent.com/laravel/art/master/logo-lockup/5%20SVG/2%20CMYK/1%20Full%20Color/laravel-logolockup-cmyk-red.svg" width="400" alt="Laravel Logo"></a></p>
+# Chat App
 
-## About Laravel
+A minimal real-time chat application built with **Laravel for Rust**, **Inertia v3**, **Svelte 5**, **Tailwind CSS**, and **Reverb** WebSockets.
 
-Laravel for Rust is a full-stack web framework built for ambitious applications. We believe building software should be a productive, rewarding experience from day one. Laravel gives you everything you need out of the box by handling the foundational pieces of modern web development, such as:
+## Features
 
-- [Simple, fast routing engine](https://laravel.com/rust/docs/routing).
-- Modern frontends in React or Vue with [Inertia](https://laravel.com/rust/docs/inertia).
-- Expressive [request validation](https://laravel.com/rust/docs/validation).
-- Multiple back-ends for [session](https://laravel.com/rust/docs/session) and [cache](https://laravel.com/rust/docs/cache) storage.
-- Expressive, intuitive [database ORM](https://laravel.com/rust/docs/models).
-- Database agnostic [schema migrations](https://laravel.com/rust/docs/migrations).
-- [Robust background job processing](https://laravel.com/rust/docs/queues).
-- [Concurrent task management](https://laravel.com/rust/docs/tasks).
-- [Durable, fault-tolerant workflows](https://laravel.com/rust/docs/workflows).
-- [Real-time event broadcasting](https://laravel.com/rust/docs/broadcasting).
+- **Real-Time Chat & Presence**: Live message delivery (`MessageSent`, `MessageDeleted`), room online member lists via Reverb presence channels (`presence-rooms.{room}`), and typing indicators via client `whisper` events.
+- **Public & Private Rooms**: Room creation, message counts, and authorization via `RoomPolicy` and `MessagePolicy` (`#[policy]`).
+- **Full Authentication Suite**:
+  - Session login, registration, and logout with rate limiting (`Throttle`).
+  - Email verification (`MustVerifyEmail`, `RequireVerifiedEmail`, signed verification links).
+  - Password reset flow (`Passwords<User>`, throttled forgot/reset endpoints).
+  - Account settings (`/settings/profile`) for profile updates, password changes, logging out other browser sessions, and account deletion.
+  - Stateless bearer API token guard (`RequestGuard` with SHA-256 hashed tokens) protecting `/api/me` and `/api/rooms`.
+- **Redis Cache & Queues**: Broadcasts, queued event listeners (`#[listener(queued)]`), and room stats caching (`CACHE_STORE=redis`, `QUEUE_CONNECTION=redis`).
+- **MailDev Integration**: Custom `MaildevTransport` (`MAIL_MAILER=maildev`) capturing verification, password reset, and `@mention` emails locally.
+- **Console & Scheduling**: `chat:stats` CLI command and scheduled hourly stats refresh.
 
-Laravel is accessible, powerful, and provides tools required for large, robust applications.
+## Prerequisites
 
-## Learning Laravel
+- Rust (edition 2024 / toolchain 1.99+)
+- Node.js 22+
+- Docker & Docker Compose
 
-Laravel for Rust has extensive and thorough [documentation](https://laravel.com/rust/docs), making it a breeze to get started with the framework. If you're new to Laravel for Rust, start with the [installation guide](https://laravel.com/rust/docs/installation).
+## Quick Start
 
-## Code of Conduct
+1. **Configure environment** (optional if using defaults in `.env.example`):
 
-In order to ensure that the Laravel community is welcoming to all, please review and abide by the [Code of Conduct](https://laravel.com/docs/contributions#code-of-conduct).
+   ```bash
+   cp .env.example .env
+   ```
 
-## Security Vulnerabilities
+2. **Start backing services** (PostgreSQL 18, Redis 7, MailDev):
 
-If you discover a security vulnerability within Laravel, please send an e-mail to Taylor Otwell via [taylor@laravel.com](mailto:taylor@laravel.com). All security vulnerabilities will be promptly addressed.
+   ```bash
+   docker compose up -d --wait
+   ```
 
-## License
+3. **Run database migrations and seed demo data**:
 
-Laravel for Rust is open-sourced software licensed under the [MIT license](https://opensource.org/licenses/MIT).
+   ```bash
+   cargo run -- migrate
+   cargo run -- db:seed
+   ```
+
+4. **Install frontend dependencies and start all dev processes** (HTTP server, queue worker, Reverb WebSocket server, and Vite):
+
+   ```bash
+   npm install
+   npm run dev
+   ```
+
+## Local URLs & Demo Accounts
+
+- **Application**: `http://localhost:8000`
+- **MailDev Web UI**: `http://localhost:1080`
+- **Demo Users** (pre-verified):
+  - `alice@example.com` / `password`
+  - `bob@example.com` / `password`
+
+## Useful Commands
+
+```bash
+# Backend
+cargo test
+cargo clippy --all-targets -- -D warnings
+cargo fmt --check
+cargo run -- chat:stats
+
+# Frontend
+npm run types:check
+npm run check
+npm run build
+```
