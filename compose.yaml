@@ -30,6 +30,13 @@ services:
             timeout: 5s
             retries: 10
 
+    maildev:
+        image: maildev/maildev:latest
+        restart: unless-stopped
+        ports:
+            - '127.0.0.1:${MAILDEV_SMTP_PORT:-1025}:1025'
+            - '127.0.0.1:${MAILDEV_UI_PORT:-1080}:1080'
+
 volumes:
     postgres_data:
     redis_data:

@@ -1,12 +1,13 @@
-use laravel::auth::{Authenticatable, RememberToken};
+use laravel::auth::{Authenticatable, MustVerifyEmail, RememberToken};
 use laravel::hash::PasswordHash;
+use laravel::mail::Address;
 use laravel::model::{BelongsToMany, Faker, HasMany, IntoCreate, create, factory, model};
 use laravel::time::Timestamp;
 
 use crate::models::{Message, Room};
 
 #[model]
-#[derive(Authenticatable)]
+#[derive(Authenticatable, MustVerifyEmail)]
 pub struct User {
     pub id: i64,
     pub name: String,
@@ -16,6 +17,8 @@ pub struct User {
     pub password: PasswordHash,
     #[serde(skip)]
     pub remember_token: Option<RememberToken>,
+    #[serde(skip)]
+    pub api_token: Option<String>,
     pub created_at: Timestamp,
     pub updated_at: Timestamp,
 
@@ -23,6 +26,12 @@ pub struct User {
     pub messages: HasMany<Message>,
     #[belongs_to_many]
     pub rooms: BelongsToMany<Room>,
+}
+
+impl From<&User> for Address {
+    fn from(user: &User) -> Self {
+        Address::new(&user.email).with_name(&user.name)
+    }
 }
 
 #[factory(User)]

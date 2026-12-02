@@ -290,13 +290,18 @@ export default function Show({ room, rooms, messages: initialMessages, canDelete
 
                     <div className="flex items-center justify-between border-t border-zinc-800 px-4 py-3">
                         <span className="truncate text-sm font-medium text-zinc-200">{currentUser?.name}</span>
-                        <button
-                            type="button"
-                            onClick={() => router.post('/logout')}
-                            className="text-xs text-zinc-400 hover:text-zinc-200"
-                        >
-                            Sign out
-                        </button>
+                        <div className="flex items-center gap-3">
+                            <Link href="/settings/profile" className="text-xs text-zinc-400 hover:text-zinc-200">
+                                Settings
+                            </Link>
+                            <button
+                                type="button"
+                                onClick={() => router.post('/logout')}
+                                className="text-xs text-zinc-400 hover:text-zinc-200"
+                            >
+                                Sign out
+                            </button>
+                        </div>
                     </div>
                 </aside>
 

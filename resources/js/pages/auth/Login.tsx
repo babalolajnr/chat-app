@@ -1,7 +1,9 @@
-import { Head, Link, useForm } from '@inertiajs/react';
+import { Head, Link, useForm, usePage } from '@inertiajs/react';
 import type { FormEvent } from 'react';
+import type { SharedProps } from '@/types/chat';
 
 export default function Login() {
+    const { status } = usePage<SharedProps>().props;
     const { data, setData, post, processing, errors } = useForm({
         email: '',
         password: '',
@@ -21,6 +23,12 @@ export default function Login() {
                     <h1 className="text-xl font-semibold tracking-tight">Sign in</h1>
                     <p className="mt-1 text-sm text-zinc-400">Sign in to join the chat rooms.</p>
 
+                    {status && (
+                        <div className="mt-4 rounded-lg border border-emerald-800/60 bg-emerald-950/60 px-3 py-2 text-xs text-emerald-300">
+                            {status}
+                        </div>
+                    )}
+
                     <form onSubmit={submit} className="mt-6 space-y-4">
                         <div>
                             <label htmlFor="email" className="block text-sm font-medium text-zinc-300">
@@ -39,9 +47,14 @@ export default function Login() {
                         </div>
 
                         <div>
-                            <label htmlFor="password" className="block text-sm font-medium text-zinc-300">
-                                Password
-                            </label>
+                            <div className="flex items-center justify-between">
+                                <label htmlFor="password" className="block text-sm font-medium text-zinc-300">
+                                    Password
+                                </label>
+                                <Link href="/forgot-password" className="text-xs text-indigo-400 hover:text-indigo-300">
+                                    Forgot password?
+                                </Link>
+                            </div>
                             <input
                                 id="password"
                                 type="password"

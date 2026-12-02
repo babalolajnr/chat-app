@@ -1,4 +1,4 @@
-use laravel::auth::Auth;
+use laravel::auth::{Auth, EmailVerification};
 use laravel::hash::Password;
 use laravel::inertia::{self, Inertia, Page, props};
 use laravel::model::create;
@@ -49,7 +49,11 @@ pub async fn show_register() -> Page {
     inertia::render("auth/Register", props! {})
 }
 
-pub async fn register(auth: Auth<User>, Valid(form): Valid<Register>) -> laravel::Result<Redirect> {
+pub async fn register(
+    auth: Auth<User>,
+    verification: EmailVerification<User>,
+    Valid(form): Valid<Register>,
+) -> laravel::Result<Redirect> {
     let user = create!(User {
         name: form.name,
         email: form.email,
@@ -58,6 +62,7 @@ pub async fn register(auth: Auth<User>, Valid(form): Valid<Register>) -> laravel
     .await?;
 
     auth.login(&user).await?;
+    verification.send_link(&user).await?;
 
     Ok(redirect!(rooms::index))
 }
