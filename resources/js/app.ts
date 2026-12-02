@@ -1,14 +1,7 @@
 import '../css/app.css';
-import { createInertiaApp, router } from '@inertiajs/react';
-import { configureEcho } from '@laravel/echo-react';
-
-configureEcho({
-    broadcaster: 'reverb',
-    namespace: false,
-});
+import { createInertiaApp, router } from '@inertiajs/svelte';
 
 void createInertiaApp({
-    serverHead: true,
     progress: {
         color: '#F53003',
     },
